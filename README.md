@@ -8,6 +8,8 @@ I'm a fifth-year Dual Degree M.Tech student in Biotechnology & Biochemical Engin
 (GATE 2026 Biotechnology, **AIR 162**). I build machine-learning models and data pipelines for biology:
 microbiome classifiers, biomedical text mining and clinical-trial analytics.
 
+**Open to full-time roles in computational biology, bioinformatics and ML from mid-2027.**
+
 ## Selected work
 
 <table>
