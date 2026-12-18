@@ -39,14 +39,14 @@ Extracts gut microbe–disease findings from PubMed abstracts, comparing BiomedB
 <h3><a href="https://github.com/vibinprabhutr-cloud/clinical-trials-landscape">Obesity clinical-trials landscape</a></h3>
 Turns 15,000+ ClinicalTrials.gov records into PostgreSQL tables, a Power BI dashboard and a market brief, refreshed weekly. Powers <a href="https://trialscope-theta.vercel.app">TrialScope</a>.
 <br><br>
-<code>PostgreSQL</code> <code>Power BI</code> <code>GitHub Actions</code>
+<code>PostgreSQL</code> <code>Power&nbsp;BI</code> <code>GitHub&nbsp;Actions</code>
 </td>
 </tr>
 </table>
 
 ## Tools
 
-`Python` `pandas` `scikit-learn` `PyTorch` `Transformers` `LoRA/PEFT` `PostgreSQL` `Power BI` `GitHub Actions`
+`Python` `pandas` `scikit-learn` `PyTorch` `Transformers` `LoRA/PEFT` `PostgreSQL` `Power BI` `GitHub Actions`
 
 I also build web apps as a part-time developer at [Philotium](https://philotium.com).
 
