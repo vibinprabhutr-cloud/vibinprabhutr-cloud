@@ -75,7 +75,7 @@ def microbes(p):
 
 def render(p: dict) -> str:
     photo = base64.b64encode((HERE / "avatar.jpg").read_bytes()).decode()
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Vibin Prabhu TR: Microbiome ML, Biomedical NLP, Clinical data">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Vibin Prabhu T R: Microbiome ML, Biomedical NLP, Clinical data">
   <style>
     .spin {{ animation: spin 9s linear infinite; }}
     .float {{ animation: float 7s ease-in-out infinite; }}
@@ -111,7 +111,7 @@ def render(p: dict) -> str:
   <image href="data:image/jpeg;base64,{photo}" x="60" y="50" width="220" height="220" clip-path="url(#face)"/>
   <circle cx="170" cy="160" r="113" fill="none" stroke="url(#ring)" stroke-width="4"/>
   <g font-family="{FONT}">
-    <text x="320" y="148" font-size="58" font-weight="700" fill="{p['text']}">Vibin Prabhu TR</text>
+    <text x="320" y="148" font-size="58" font-weight="700" fill="{p['text']}">Vibin Prabhu T R</text>
     <text x="322" y="196" font-size="24" font-weight="600" fill="{p['a']}">Microbiome ML · Biomedical NLP · Clinical data</text>
     <text x="322" y="236" font-size="19" fill="{p['muted']}">IIT Kharagpur · Biotechnology &amp; Biochemical Engineering</text>
   </g>

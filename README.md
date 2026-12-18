@@ -1,7 +1,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
-  <img alt="Vibin Prabhu TR: Microbiome ML · Biomedical NLP · Clinical data" src="assets/banner-light.svg" width="100%">
+  <img alt="Vibin Prabhu T R: Microbiome ML · Biomedical NLP · Clinical data" src="assets/banner-light.svg" width="100%">
 </picture>
 
 I'm a fifth-year Dual Degree M.Tech student in Biotechnology & Biochemical Engineering at **IIT Kharagpur**
