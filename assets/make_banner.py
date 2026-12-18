@@ -9,48 +9,53 @@ PALETTES = {
     "dark": dict(bg="#161b22", border="#30363d", text="#e6edf3", muted="#8b949e", a="#2dd4bf", b="#a78bfa"),
     "light": dict(bg="#f6f8fa", border="#d0d7de", text="#1f2328", muted="#59636e", a="#0f766e", b="#7c3aed"),
 }
-W, P, A = 540, 120, 58  # helix visible length, period (one full turn), amplitude
+W, P, A, RIB = 540, 130, 58, 10  # visible length, pitch (one turn), radius, ribbon width
+GROOVE = 0.75 * math.pi  # second strand trails by 135°, giving a narrow (minor) and a wide (major) groove
 
 
 def helix(p):
-    """3D-looking double helix drawn W+P long, so sliding it left by P loops seamlessly (looks like spinning)."""
-    def at(x, strand):  # -> (y, depth); depth +1 = nearest the viewer
-        t = 2 * math.pi * x / P + strand * math.pi
-        return A * math.sin(t), math.cos(t)
+    """B-DNA drawn W+P long, so sliding it left by one pitch P loops seamlessly (looks like spinning).
+    Backbones are ribbons on the helix surface: thin where they turn away, wide where they cross."""
+    def theta(t, strand):
+        return 2 * math.pi * t / P + strand * GROOVE
 
     back, front = [], []
     for strand, color in ((0, p["a"]), (1, p["b"])):
-        run, near = [], None
-        for x in range(0, W + P + 1, 3):
-            y, z = at(x, strand)
-            if near is not None and (z >= 0) != near:
-                (front if near else back).append(run)
+        runs, run, near = [], [], None
+        for t in range(0, W + P + 1, 2):
+            facing = math.cos(theta(t, strand)) >= 0  # outer face toward the viewer
+            if near is not None and facing != near:
+                runs.append((near, run))
                 run = run[-1:]
-            run.append((x, y, color))
-            near = z >= 0
-        (front if near else back).append(run)
+            run.append((t, A * math.sin(theta(t, strand))))
+            near = facing
+        runs.append((near, run))
+        for is_front, run in runs:
+            edge = (" L".join(f"{t - RIB / 2:g},{y:.1f}" for t, y in run) + " L"
+                    + " L".join(f"{t + RIB / 2:g},{y:.1f}" for t, y in reversed(run)))
+            band = (f'<path d="M{edge} Z" fill="{color}" fill-opacity="{.95 if is_front else .28}" stroke="{color}" '
+                    f'stroke-opacity="{1 if is_front else .35}" stroke-width=".8" stroke-linejoin="round"/>')
+            if is_front:  # glossy highlight along the lit face, as in the reference sketch
+                band += f'<path d="M{" L".join(f"{t},{y:.1f}" for t, y in run)}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>'
+            (front if is_front else back).append(band)
 
-    def strand_path(run, is_front):
-        d = "M" + " L".join(f"{x},{y:.1f}" for x, y, _ in run)
-        return (f'<path d="{d}" fill="none" stroke="{run[0][2]}" stroke-linecap="round" '
-                f'stroke-width="{4.5 if is_front else 3}" stroke-opacity="{1 if is_front else .4}"/>')
+    rods = []  # 10 base pairs per turn
+    for i, t in enumerate(range(P // 20, W + P, P // 10)):
+        y0, y1 = A * math.sin(theta(t, 0)), A * math.sin(theta(t, 1))
+        depth = (math.cos(theta(t, 0)) + math.cos(theta(t, 1))) / 2
+        c0, c1 = (p["a"], p["b"]) if i % 2 else (p["b"], p["a"])
+        mid = (y0 + y1) / 2
+        rods.append(f'<g stroke-opacity="{.3 + .5 * (depth + 1) / 2:.2f}"><line x1="{t}" y1="{y0:.1f}" x2="{t}" y2="{mid:.1f}" stroke="{c0}"/>'
+                    f'<line x1="{t}" y1="{mid:.1f}" x2="{t}" y2="{y1:.1f}" stroke="{c1}"/></g>')
 
-    rungs, beads_back, beads_front = [], [], []
-    for i, x in enumerate(range(6, W + P, 12)):
-        y0, z0 = at(x, 0)
-        if abs(y0) < 7:  # strands cross here, no room for a base pair
-            continue
-        c0, c1 = (p["a"], p["b"]) if i % 2 else (p["b"], p["a"])  # alternate pair types
-        rungs.append(f'<line x1="{x}" y1="{y0:.1f}" x2="{x}" y2="0" stroke="{c0}"/>'
-                     f'<line x1="{x}" y1="0" x2="{x}" y2="{-y0:.1f}" stroke="{c1}"/>')
-        for y, z, color in ((y0, z0, p["a"]), (-y0, -z0, p["b"])):
-            bead = f'<circle cx="{x}" cy="{y:.1f}" r="{2.4 + 1.6 * (z + 1) / 2:.1f}" fill="{color}" fill-opacity="{.45 + .55 * (z + 1) / 2:.2f}"/>'
-            (beads_front if z >= 0 else beads_back).append(bead)
+    return "\n      ".join(back + [f'<g stroke-width="4" stroke-linecap="round">{"".join(rods)}</g>'] + front)
 
-    return "\n      ".join(
-        [strand_path(r, False) for r in back] + beads_back
-        + [f'<g stroke-width="2.5" stroke-opacity=".6">{"".join(rungs)}</g>']
-        + [strand_path(r, True) for r in front] + beads_front)
+
+def end_labels(p):
+    """5′/3′ at each end: the strands run in opposite directions."""
+    x0, x1, top, bottom = W * .1, W * .9, -A - 10, A + 20
+    return "".join(f'<text x="{x:g}" y="{y}" text-anchor="middle">{label}</text>'
+                   for x, y, label in ((x0, top, "5′"), (x0, bottom, "3′"), (x1, top, "3′"), (x1, bottom, "5′")))
 
 
 SHAPES = {
@@ -75,7 +80,7 @@ def microbes(p):
 def render(p: dict) -> str:
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Vibin Prabhu T R: Microbiome ML, Biomedical NLP, Clinical data">
   <style>
-    .spin {{ animation: spin 9s linear infinite; }}
+    .spin {{ animation: spin 12s linear infinite; }}
     .float {{ animation: float 7s ease-in-out infinite; }}
     @keyframes spin {{ to {{ transform: translateX(-{P}px); }} }}
     @keyframes float {{ 0%, 100% {{ transform: translateY(0); }} 50% {{ transform: translateY(-6px); }} }}
@@ -85,7 +90,7 @@ def render(p: dict) -> str:
     <clipPath id="card"><rect x="1" y="1" width="1278" height="318" rx="16"/></clipPath>
     <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
     <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{p['a']}"/><stop offset="1" stop-color="{p['b']}"/></linearGradient>
-    <linearGradient id="fadeGrad"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="fadeGrad"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
     <mask id="fade" maskUnits="userSpaceOnUse" x="0" y="-90" width="{W}" height="180"><rect x="0" y="-90" width="{W}" height="180" fill="url(#fadeGrad)"/></mask>
   </defs>
   <rect x="1" y="1" width="1278" height="318" rx="16" fill="{p['bg']}"/>
@@ -103,6 +108,7 @@ def render(p: dict) -> str:
       {helix(p)}
       </g>
     </g>
+    <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="14" fill="{p['muted']}">{end_labels(p)}</g>
   </g>
   <rect x="1" y="1" width="1278" height="318" rx="16" fill="none" stroke="{p['border']}" stroke-width="2"/>
   <rect x="66" y="78" width="56" height="4" rx="2" fill="url(#accent)"/>
