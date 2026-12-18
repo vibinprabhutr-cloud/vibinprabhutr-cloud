@@ -1,7 +1,8 @@
+<!-- Bump ?v= whenever the banner changes, so browsers drop their cached copy. -->
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
-  <img alt="Vibin Prabhu T R: Microbiome ML · Biomedical NLP · Clinical data" src="assets/banner-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg?v=4">
+  <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg?v=4">
+  <img alt="Vibin Prabhu T R: Microbiome ML · Biomedical NLP · Clinical data" src="assets/banner-light.svg?v=4" width="100%">
 </picture>
 
 I'm a fifth-year Dual Degree M.Tech student in Biotechnology & Biochemical Engineering at **IIT Kharagpur**
