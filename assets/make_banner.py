@@ -1,5 +1,4 @@
 """Writes banner-dark.svg and banner-light.svg next to this file. Run: python assets/make_banner.py"""
-import base64
 import math
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -10,7 +9,7 @@ PALETTES = {
     "dark": dict(bg="#161b22", border="#30363d", text="#e6edf3", muted="#8b949e", a="#2dd4bf", b="#a78bfa"),
     "light": dict(bg="#f6f8fa", border="#d0d7de", text="#1f2328", muted="#59636e", a="#0f766e", b="#7c3aed"),
 }
-W, P, A = 380, 120, 58  # helix visible length, period (one full turn), amplitude
+W, P, A = 540, 120, 58  # helix visible length, period (one full turn), amplitude
 
 
 def helix(p):
@@ -62,9 +61,9 @@ SHAPES = {
     "spiral": lambda c: f'<path d="M-24,0 q6,-10 12,0 t12,0 t12,0 t12,0" fill="none" stroke="{c}" stroke-opacity=".5" stroke-width="3.5" stroke-linecap="round"/>',
 }
 # (x, y, shape, angle, colour key): hand-placed in the corners the diagonal helix leaves free
-MICROBES = [(915, 52, "rod", 25, "b"), (1040, 34, "diplo", -30, "a"), (1150, 28, "spiral", 10, "a"),
-            (1238, 52, "cocci", -15, "b"), (905, 268, "diplo", 40, "a"), (985, 296, "spiral", -10, "b"),
-            (1105, 286, "rod", 15, "a"), (1215, 250, "cocci", 30, "a"), (1252, 292, "rod", -40, "b")]
+MICROBES = [(700, 45, "rod", 25, "b"), (815, 32, "diplo", -30, "a"), (930, 38, "spiral", 10, "a"),
+            (1050, 26, "cocci", -15, "b"), (860, 296, "spiral", -10, "b"), (990, 290, "rod", 15, "a"),
+            (1110, 272, "cocci", 30, "a"), (1215, 228, "diplo", 40, "b"), (1250, 296, "rod", -40, "b")]
 
 
 def microbes(p):
@@ -74,7 +73,6 @@ def microbes(p):
 
 
 def render(p: dict) -> str:
-    photo = base64.b64encode((HERE / "avatar.jpg").read_bytes()).decode()
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Vibin Prabhu T R: Microbiome ML, Biomedical NLP, Clinical data">
   <style>
     .spin {{ animation: spin 9s linear infinite; }}
@@ -85,22 +83,21 @@ def render(p: dict) -> str:
   </style>
   <defs>
     <clipPath id="card"><rect x="1" y="1" width="1278" height="318" rx="16"/></clipPath>
-    <clipPath id="face"><circle cx="170" cy="160" r="110"/></clipPath>
     <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
-    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{p['a']}"/><stop offset="1" stop-color="{p['b']}"/></linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{p['a']}"/><stop offset="1" stop-color="{p['b']}"/></linearGradient>
     <linearGradient id="fadeGrad"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
     <mask id="fade" maskUnits="userSpaceOnUse" x="0" y="-90" width="{W}" height="180"><rect x="0" y="-90" width="{W}" height="180" fill="url(#fadeGrad)"/></mask>
   </defs>
   <rect x="1" y="1" width="1278" height="318" rx="16" fill="{p['bg']}"/>
   <g clip-path="url(#card)" filter="url(#blur)">
-    <circle cx="170" cy="160" r="120" fill="{p['a']}" fill-opacity=".16"/>
+    <circle cx="90" cy="40" r="100" fill="{p['a']}" fill-opacity=".12"/>
     <circle cx="1180" cy="60" r="90" fill="{p['b']}" fill-opacity=".2"/>
     <circle cx="960" cy="270" r="80" fill="{p['a']}" fill-opacity=".16"/>
   </g>
   <g clip-path="url(#card)">
     {microbes(p)}
   </g>
-  <g transform="translate(1058 164) rotate(-18) translate({-W // 2} 0)">
+  <g transform="translate(960 164) rotate(-18) translate({-W // 2} 0)">
     <g mask="url(#fade)">
       <g class="spin">
       {helix(p)}
@@ -108,12 +105,11 @@ def render(p: dict) -> str:
     </g>
   </g>
   <rect x="1" y="1" width="1278" height="318" rx="16" fill="none" stroke="{p['border']}" stroke-width="2"/>
-  <image href="data:image/jpeg;base64,{photo}" x="60" y="50" width="220" height="220" clip-path="url(#face)"/>
-  <circle cx="170" cy="160" r="113" fill="none" stroke="url(#ring)" stroke-width="4"/>
+  <rect x="66" y="78" width="56" height="4" rx="2" fill="url(#accent)"/>
   <g font-family="{FONT}">
-    <text x="320" y="148" font-size="58" font-weight="700" fill="{p['text']}">Vibin Prabhu T R</text>
-    <text x="322" y="196" font-size="24" font-weight="600" fill="{p['a']}">Microbiome ML · Biomedical NLP · Clinical data</text>
-    <text x="322" y="236" font-size="19" fill="{p['muted']}">IIT Kharagpur · Biotechnology &amp; Biochemical Engineering</text>
+    <text x="64" y="146" font-size="62" font-weight="700" fill="{p['text']}">Vibin Prabhu T R</text>
+    <text x="66" y="194" font-size="24" font-weight="600" fill="{p['a']}">Microbiome ML · Biomedical NLP · Clinical data</text>
+    <text x="66" y="234" font-size="19" fill="{p['muted']}">IIT Kharagpur · Biotechnology &amp; Biochemical Engineering</text>
   </g>
 </svg>
 """
